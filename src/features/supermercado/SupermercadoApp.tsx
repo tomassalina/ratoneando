@@ -3,6 +3,7 @@ import { branches, branchById, supermarketById } from '../../data/branches'
 import { useApp } from '../../store/AppStore'
 import { RADIUS_KM } from '../../store/selectors'
 import { isVigente } from '../../domain/freshness'
+import { nowMs } from '../../domain/clock'
 import { pesos, percent } from '../../domain/money'
 import { Card, ChainBadge, Pill, SectionTitle, Stamp } from '../../components/ui'
 
@@ -21,7 +22,7 @@ interface Row {
 export function SupermercadoApp() {
   const { prices } = useApp()
   const sm = supermarketById(CURRENT_SM)
-  const now = Date.now()
+  const now = nowMs()
   const nearby = new Set(branches.filter((b) => b.distanceKm <= RADIUS_KM).map((b) => b.id))
 
   const rows: Row[] = catalog.map((product) => {

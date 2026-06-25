@@ -3,6 +3,7 @@ import type { Promotion, Weekday } from '../../domain/types'
 import { banks, cards } from '../../data/banks'
 import { useApp, useDispatch } from '../../store/AppStore'
 import { pesos } from '../../domain/money'
+import { nowMs, uid } from '../../domain/clock'
 import { Tabs } from '../../components/layout/AppShell'
 import {
   Button,
@@ -57,7 +58,7 @@ function Promos({ mine }: { mine: Promotion[] }) {
   function addPromo() {
     if (!form.label || !form.cardId || form.days.length === 0) return
     const promo: Promotion = {
-      id: `promo-${Date.now()}`,
+      id: uid('promo'),
       bankId: CURRENT_BANK,
       cardId: form.cardId,
       label: form.label,
@@ -65,7 +66,7 @@ function Promos({ mine }: { mine: Promotion[] }) {
       days: form.days,
       minAmount: Number(form.minAmount) || 0,
       cap: Number(form.cap) || 0,
-      validUntil: Date.now() + 30 * 24 * 60 * 60 * 1000,
+      validUntil: nowMs() + 30 * 24 * 60 * 60 * 1000,
       exclusiveGroup: 'supermercado',
       active: true,
     }

@@ -5,6 +5,7 @@ import { branchById } from '../../data/branches'
 import { collaboratorById } from '../../data/collaborators'
 import { useApp, useDispatch } from '../../store/AppStore'
 import { freshnessLabel } from '../../domain/freshness'
+import { nowMs } from '../../domain/clock'
 import { pesos } from '../../domain/money'
 import { Tabs } from '../../components/layout/AppShell'
 import {
@@ -48,7 +49,7 @@ export function AdminApp() {
 function ColaValidacion({ pending }: { pending: PriceEntry[] }) {
   const { prices } = useApp()
   const dispatch = useDispatch()
-  const now = Date.now()
+  const now = nowMs()
 
   function reference(e: PriceEntry): number | undefined {
     const approved = prices

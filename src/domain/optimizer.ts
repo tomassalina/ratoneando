@@ -204,7 +204,7 @@ export function optimize(
     available.every((i) => offers.get(i.productId)!.has(b.id)),
   )
 
-  let selected = new Set<string>()
+  let selected: Set<string>
   if (fullCoverage.length > 0) {
     // start from the single full-coverage store with the lowest product cost
     let base = fullCoverage[0].id

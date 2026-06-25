@@ -5,6 +5,7 @@ import { branches, branchById } from '../../data/branches'
 import { collaboratorById } from '../../data/collaborators'
 import { useApp, useDispatch } from '../../store/AppStore'
 import { freshnessLabel } from '../../domain/freshness'
+import { nowMs, uid } from '../../domain/clock'
 import { pesos } from '../../domain/money'
 import { Tabs } from '../../components/layout/AppShell'
 import {
@@ -81,11 +82,11 @@ function CargarPrecio() {
     if (duplicate) return setError('Ya cargaste un aporte pendiente para este producto y sucursal (flujo 3a).')
 
     const entry: PriceEntry = {
-      id: `new-${Date.now()}`,
+      id: uid('new'),
       productId,
       branchId,
       price: priceNum,
-      capturedAt: Date.now(),
+      capturedAt: nowMs(),
       status: 'pending',
       source: 'colaborador',
       contributorId: CURRENT,
@@ -167,7 +168,7 @@ function CargarPrecio() {
 
 function MisAportes({ entries }: { entries: PriceEntry[] }) {
   const me = collaboratorById(CURRENT)
-  const now = Date.now()
+  const now = nowMs()
   return (
     <div>
       <SectionTitle kicker="Tu historial" title="Mis aportes">

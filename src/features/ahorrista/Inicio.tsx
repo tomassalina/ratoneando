@@ -2,6 +2,7 @@ import { useApp } from '../../store/AppStore'
 import { branches } from '../../data/branches'
 import { fetchPromotions } from '../../integrations/banks.mock'
 import { RADIUS_KM } from '../../store/selectors'
+import { nowMs } from '../../domain/clock'
 import { Button, Card, Stamp, Ticket } from '../../components/ui'
 
 const STEPS = [
@@ -13,17 +14,17 @@ const STEPS = [
 export function Inicio({ onOptimize }: { onOptimize: () => void }) {
   const { list, profile, promotions, integrations } = useApp()
   const localesCerca = branches.filter((b) => b.distanceKm <= RADIUS_KM).length
-  const promosActivas = fetchPromotions(promotions, integrations.banks, Date.now()).filter(
+  const promosActivas = fetchPromotions(promotions, integrations.banks, nowMs()).filter(
     (p) => profile.cardIds.includes(p.cardId),
   ).length
 
   return (
     <div className="space-y-8">
       {/* — Editorial hero — */}
-      <section className="grid items-center gap-6 md:grid-cols-[1.3fr_1fr]">
-        <div>
+      <section className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1.3fr_1fr]">
+        <div className="min-w-0">
           <Stamp className="text-oferta">El ahorro es una changa que hacemos por vos</Stamp>
-          <h1 className="mt-3 text-6xl leading-[0.95] sm:text-7xl">
+          <h1 className="mt-3 text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-7xl">
             Comprá vivo,
             <br />
             <span className="italic text-oferta">pagá menos.</span>
@@ -44,7 +45,7 @@ export function Inicio({ onOptimize }: { onOptimize: () => void }) {
         </div>
 
         {/* a little receipt mock */}
-        <Ticket className="rotate-1 p-5" torn>
+        <Ticket className="min-w-0 rotate-1 p-5" torn>
           <p className="text-center font-mono text-xs tracking-widest text-ink-soft">
             ★ RATONEANDO 2.0 ★
           </p>

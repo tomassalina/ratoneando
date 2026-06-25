@@ -3,6 +3,7 @@ import { catalog, productById } from '../../data/catalog'
 import { useApp } from '../../store/AppStore'
 import { comparePrices } from '../../store/selectors'
 import { freshnessLabel } from '../../domain/freshness'
+import { nowMs } from '../../domain/clock'
 import { pesos } from '../../domain/money'
 import {
   BranchBadge,
@@ -19,7 +20,7 @@ export function CompararPrecios() {
   const [productId, setProductId] = useState(list[0]?.productId ?? catalog[0].id)
   const product = productById(productId)
   const rows = comparePrices(productId, prices)
-  const now = Date.now()
+  const now = nowMs()
 
   return (
     <div>
