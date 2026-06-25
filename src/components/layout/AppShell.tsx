@@ -10,27 +10,23 @@ const ROLE_LABELS: Record<Role, string> = {
   supermercado: 'Supermercado',
   estacion: 'Estación de servicio',
 }
-
 const ROLE_ORDER: Role[] = ['ahorrista', 'colaborador', 'admin', 'banco', 'supermercado', 'estacion']
 
-// — Brand mark: a price tag with a little mouse silhouette punched into it —
-function Logo() {
+// Friendly gray mouse head, matching the presentation mascot.
+export function MouseLogo({ size = 34 }: { size?: number }) {
   return (
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
-      <path
-        d="M4 9 H26 L36 19 L26 29 H4 Z"
-        fill="var(--color-oferta)"
-        stroke="var(--color-ink)"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <circle cx="29.5" cy="19" r="2.2" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="2" />
-      {/* mouse */}
-      <circle cx="12" cy="15" r="3" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.6" />
-      <circle cx="18" cy="15" r="3" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.6" />
-      <circle cx="15" cy="20" r="5" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.6" />
-      <circle cx="15" cy="20" r="1" fill="var(--color-ink)" />
-      <path d="M20 22 q6 1 8 6" fill="none" stroke="var(--color-ink)" strokeWidth="1.6" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
+      <circle cx="13" cy="14" r="8.5" fill="#cdd3d6" stroke="#4b5560" strokeWidth="2" />
+      <circle cx="13" cy="14" r="4" fill="#f0c9c2" />
+      <circle cx="35" cy="14" r="8.5" fill="#cdd3d6" stroke="#4b5560" strokeWidth="2" />
+      <circle cx="35" cy="14" r="4" fill="#f0c9c2" />
+      <ellipse cx="24" cy="29" rx="13" ry="12" fill="#cdd3d6" stroke="#4b5560" strokeWidth="2" />
+      <circle cx="19" cy="27" r="1.7" fill="#2b2f33" />
+      <circle cx="29" cy="27" r="1.7" fill="#2b2f33" />
+      <ellipse cx="24" cy="33" rx="2.4" ry="1.8" fill="#e8857a" />
+      <path d="M24 35 v3" stroke="#4b5560" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M26 33 q7 0 10 -2 M26 35 q7 1 10 0" stroke="#4b5560" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+      <path d="M22 33 q-7 0 -10 -2 M22 35 q-7 1 -10 0" stroke="#4b5560" strokeWidth="1.2" fill="none" strokeLinecap="round" />
     </svg>
   )
 }
@@ -39,12 +35,12 @@ function RoleSwitcher() {
   const { role } = useApp()
   const dispatch = useDispatch()
   return (
-    <label className="tag gap-2 px-3 py-1.5">
-      <span className="stamp text-ink-soft">Entrá como</span>
+    <label className="inline-flex items-center gap-2 rounded-full border border-ink-faint bg-surface px-3 py-1.5">
+      <span className="text-xs font-medium text-ink-soft">Ver como</span>
       <select
         value={role}
         onChange={(e) => dispatch({ type: 'SET_ROLE', role: e.target.value as Role })}
-        className="cursor-pointer bg-transparent font-display text-base font-semibold outline-none"
+        className="cursor-pointer bg-transparent text-sm font-semibold text-green-deep outline-none"
       >
         {ROLE_ORDER.map((r) => (
           <option key={r} value={r}>
@@ -59,32 +55,24 @@ function RoleSwitcher() {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-svh overflow-x-clip">
-      <header className="sticky top-0 z-20 border-b-2 border-ink bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <Logo />
-            <div className="leading-none">
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-display text-2xl font-black tracking-tight">Ratoneando</span>
-                <span className="tag px-1.5 py-0 font-mono text-[10px] font-bold">2.0</span>
-              </div>
-              <p className="mt-0.5 font-mono text-xs italic text-ink-soft">
-                Comprá vivo, pagá menos.
-              </p>
-            </div>
+      <header className="sticky top-0 z-20 border-b border-ink-faint bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <MouseLogo />
+            <span className="text-lg font-bold text-green-deep">Ratoneando</span>
           </div>
           <RoleSwitcher />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
-      <footer className="mx-auto max-w-6xl px-4 py-8 text-center font-mono text-xs text-ink-soft">
+      <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+      <footer className="mx-auto max-w-3xl px-4 py-8 text-center text-xs text-ink-soft">
         Ratoneando 2.0 · demo en memoria · proyecto académico · datos mockeados
       </footer>
     </div>
   )
 }
 
-// — Tab navigation used inside each role app —
+// — Tab navigation (pills) —
 export interface TabItem {
   key: string
   label: string
@@ -109,15 +97,15 @@ export function Tabs({
             key={item.key}
             type="button"
             onClick={() => onChange(item.key)}
-            className={`tag gap-2 px-3 py-1.5 text-sm font-semibold transition-transform active:translate-y-px ${
-              on ? 'bg-ink text-paper' : 'bg-surface text-ink hover:-translate-y-px'
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              on ? 'bg-green text-white' : 'bg-surface text-ink-soft border border-ink-faint hover:text-ink'
             }`}
           >
             {item.label}
             {item.badge != null && item.badge > 0 && (
               <span
-                className={`grid h-5 min-w-5 place-items-center rounded-full px-1 font-mono text-[11px] ${
-                  on ? 'bg-paper text-ink' : 'bg-oferta text-paper'
+                className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold ${
+                  on ? 'bg-white/25 text-white' : 'bg-coral text-white'
                 }`}
               >
                 {item.badge}

@@ -2,96 +2,89 @@
 
 /* ============================================================
    RATONEANDO 2.0 — Design system
-   Direction: "Almacén porteño / Ticket"
-   Paper & ink, receipt monospace prices, góndola price tags,
-   chalk accents, offer red. Built to NOT look like a template.
+   Matches Ratoneando_2.0_Presentacion_Final.pptx:
+   warm cream, white rounded cards, forest green, Poppins,
+   coral/amber/gray store accents, friendly & simple.
    ============================================================ */
 
 @theme {
-  /* — Paper & ink palette — */
-  --color-paper: #f3ead7; /* main warm paper background */
-  --color-paper-deep: #e9dcc1; /* sunk sections, sidebars */
-  --color-surface: #fbf6ea; /* cards, raised tickets */
-  --color-ink: #211a12; /* warm near-black: text + hairlines */
-  --color-ink-soft: #6b5d49; /* secondary text, muted */
-  --color-ink-faint: #b3a589; /* hairlines, dotted leaders, placeholders */
+  /* — Surfaces — */
+  --color-bg: #f4f2e3; /* warm cream app background */
+  --color-paper: #f4f2e3; /* alias */
+  --color-surface: #ffffff; /* cards, inputs */
+  --color-paper-deep: #eae9d8; /* sunk panels, hovers */
+  --color-sunk: #eae9d8;
 
-  /* — Brand accents — */
-  --color-oferta: #d23b22; /* offer red / vermilion, the brand punch */
-  --color-oferta-deep: #a82a14;
-  --color-mostaza: #e3a72c; /* mustard: badges, highlights, chalk price */
-  --color-verde: #2f6b43; /* "ahorrás" green, positive savings */
-  --color-verde-soft: #5b8c5a;
-  --color-cielo: #2d6c8f; /* secondary info / links / banks */
+  /* — Ink — */
+  --color-ink: #1d1f1a; /* near-black text */
+  --color-ink-soft: #6f7468; /* secondary text */
+  --color-ink-faint: #e4e2d2ff; /* placeholder, fixed below */
+  --color-ink-faint: #e3e1d1; /* borders, hairlines */
 
-  /* — Typography — */
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Archivo', system-ui, sans-serif;
-  --font-mono: 'Space Mono', ui-monospace, monospace;
+  /* — Brand greens — */
+  --color-green: #4a9d66; /* primary buttons & accents */
+  --color-green-deep: #1f4d39; /* dark header band, bold titles */
+  --color-green-soft: #e8f2ea; /* light highlight backgrounds */
+  --color-verde: #2f8a55; /* money / positive text */
 
-  /* — Radius (small, ticket-like) — */
-  --radius-tag: 3px;
+  /* — Store / category accents — */
+  --color-coral: #e8654e;
+  --color-oferta: #e8654e; /* alias (accent / mild negative) */
+  --color-amber: #f0a52f;
+  --color-mostaza: #f0a52f; /* alias */
+  --color-gray-accent: #8b98a0;
+  --color-cielo: #2f80b5; /* info / banks */
+  --color-alert: #df3b2c;
 
-  /* — Hard, paper-style shadow (no blurry SaaS glow) — */
-  --shadow-tag: 3px 3px 0 0 var(--color-ink);
-  --shadow-tag-sm: 2px 2px 0 0 var(--color-ink);
-  --shadow-raise: 5px 5px 0 0 rgba(33, 26, 18, 0.9);
+  /* — Type — */
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-sans: 'Poppins', system-ui, sans-serif;
+  --font-mono: 'Poppins', ui-monospace, monospace;
+
+  --radius-card: 22px;
+  --shadow-soft: 0 2px 6px rgba(29, 31, 26, 0.05), 0 10px 30px rgba(29, 31, 26, 0.07);
+  --shadow-lift: 0 6px 16px rgba(29, 31, 26, 0.08), 0 20px 50px rgba(29, 31, 26, 0.12);
 }
 
 @layer base {
   :root {
     color-scheme: light;
   }
-
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
-
   html,
   body {
     overflow-x: hidden;
     max-width: 100%;
   }
-
   body {
     margin: 0;
     min-height: 100svh;
-    background-color: var(--color-paper);
-    /* faint paper grain + a hairline grid like a ledger sheet */
-    background-image:
-      radial-gradient(rgba(33, 26, 18, 0.04) 1px, transparent 1px);
-    background-size: 22px 22px;
+    background: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.55;
+    font-size: 15px;
+    line-height: 1.5;
   }
-
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    color: var(--color-ink);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
     margin: 0;
   }
-
   ::selection {
-    background: var(--color-mostaza);
-    color: var(--color-ink);
+    background: var(--color-green);
+    color: #fff;
   }
-
-  /* Numbers and prices read as receipt figures */
   .tabular {
     font-variant-numeric: tabular-nums;
-    font-family: var(--font-mono);
   }
-
-  /* Custom scrollbar to keep the paper feel */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-ink-faint) transparent;
@@ -99,85 +92,92 @@
 }
 
 @layer components {
-  /* — The signature price tag / góndola label — */
-  .tag {
-    @apply inline-flex items-center border-2 border-ink bg-surface;
-    border-radius: var(--radius-tag);
-    box-shadow: var(--shadow-tag-sm);
-  }
-
-  /* — Ticket: a receipt card with a torn/perforated bottom edge — */
-  .ticket {
-    position: relative;
-    background: var(--color-surface);
-    border: 2px solid var(--color-ink);
-    border-radius: var(--radius-tag);
-  }
-  .ticket--torn {
-    border-bottom: none;
-    /* zig-zag bottom edge like a torn receipt */
-    -webkit-mask:
-      linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
-      radial-gradient(circle 6px at 9px -2px, transparent 98%, #000) bottom left /
-        18px 9px repeat-x;
-    mask:
-      linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
-      radial-gradient(circle 6px at 9px -2px, transparent 98%, #000) bottom left /
-        18px 9px repeat-x;
-  }
-
-  /* — Hard-shadow raised card — */
+  /* — Cards — */
   .card {
-    @apply border-2 border-ink bg-surface;
-    border-radius: var(--radius-tag);
+    @apply bg-surface;
+    border: 1px solid var(--color-ink-faint);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
   }
   .card--raise {
-    box-shadow: var(--shadow-tag);
+    box-shadow: var(--shadow-lift);
+  }
+  /* legacy alias → plain card */
+  .ticket {
+    background: var(--color-surface);
+    border: 1px solid var(--color-ink-faint);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
   }
 
-  /* — Primary button: stamped ink button — */
+  /* — Buttons (pill) — */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 border-2 border-ink
-      font-semibold uppercase tracking-wide select-none;
-    border-radius: var(--radius-tag);
-    box-shadow: var(--shadow-tag-sm);
+    @apply inline-flex items-center justify-center gap-2 font-semibold select-none;
+    border-radius: 999px;
     transition:
-      transform 0.08s ease,
-      box-shadow 0.08s ease;
+      transform 0.12s ease,
+      filter 0.12s ease;
   }
   .btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 0 0 0 0 var(--color-ink);
+    transform: scale(0.97);
   }
-  .btn-primary {
-    @apply bg-oferta text-paper;
+  .btn-primary,
+  .btn-green {
+    background: var(--color-green);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.05);
   }
   .btn-ink {
-    @apply bg-ink text-paper;
+    background: var(--color-ink);
+    color: #fff;
   }
   .btn-ghost {
-    @apply bg-surface text-ink;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-ink-faint);
   }
 
-  /* — Dotted leader line, like a receipt ".... $1.090" — */
+  /* — Pills / tags — */
+  .pill,
+  .tag {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  /* — Inputs — */
+  .field {
+    @apply w-full bg-surface px-4 py-2.5 text-sm outline-none;
+    border: 1px solid var(--color-ink-faint);
+    border-radius: 14px;
+    transition:
+      border-color 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+  .field:focus {
+    border-color: var(--color-green);
+    box-shadow: 0 0 0 3px var(--color-green-soft);
+  }
+
+  /* — Small mono-ish label — */
+  .kicker,
+  .stamp {
+    @apply text-xs font-semibold uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* — Dotted leader (legacy, e.g. fuel prices) — */
   .leader {
     flex: 1;
-    border-bottom: 2px dotted var(--color-ink-faint);
-    margin: 0 0.5rem 0.35rem;
-  }
-
-  /* — Chalk label: handwritten-ish offer stamp — */
-  .stamp {
-    @apply font-mono text-xs font-bold uppercase;
-    letter-spacing: 0.06em;
+    border-bottom: 1px dotted var(--color-ink-faint);
+    margin: 0 0.5rem 0.3rem;
   }
 }
 
-/* — Subtle entrance for optimizer reveal — */
 @keyframes ratone-rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -185,5 +185,5 @@
   }
 }
 .animate-rise {
-  animation: ratone-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: ratone-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }

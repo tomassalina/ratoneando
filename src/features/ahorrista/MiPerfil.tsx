@@ -95,7 +95,7 @@ export function MiPerfil() {
                   key={p}
                   type="button"
                   onClick={() => set({ priority: p })}
-                  className={`flex-1 rounded-[3px] border-2 border-ink px-3 py-2 text-sm font-semibold capitalize ${
+                  className={`flex-1 rounded-xl border border-ink-faint px-3 py-2 text-sm font-semibold capitalize ${
                     profile.priority === p ? 'bg-ink text-paper' : 'bg-surface'
                   }`}
                 >
@@ -140,7 +140,7 @@ export function MiPerfil() {
                 key={c.id}
                 type="button"
                 onClick={() => toggleCard(c.id)}
-                className={`inline-flex items-center gap-2 rounded-[3px] border-2 border-ink px-3 py-1.5 text-sm font-semibold ${
+                className={`inline-flex items-center gap-2 rounded-xl border border-ink-faint px-3 py-1.5 text-sm font-semibold ${
                   on ? 'bg-ink text-paper' : 'bg-surface'
                 }`}
               >

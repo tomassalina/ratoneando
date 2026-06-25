@@ -1,142 +1,112 @@
 import { useState } from 'react'
 import { catalog, productById } from '../../data/catalog'
 import { useApp, useDispatch } from '../../store/AppStore'
-import { comparePrices } from '../../store/selectors'
-import { pesos } from '../../domain/money'
-import { Button, Card, EmptyState, Select, SectionTitle, Stamp } from '../../components/ui'
+import { EmptyState } from '../../components/ui'
 
-export function MiLista({ onOptimize }: { onOptimize: () => void }) {
-  const { list, prices } = useApp()
+export function MiLista({ onGenerate }: { onGenerate: () => void }) {
+  const { list } = useApp()
   const dispatch = useDispatch()
-  const [toAdd, setToAdd] = useState('')
+  const [done, setDone] = useState<Set<string>>(new Set())
 
   const inList = new Set(list.map((i) => i.productId))
   const addable = catalog.filter((p) => !inList.has(p.id))
 
-  return (
-    <div>
-      <SectionTitle kicker="Tu changuito" title="Mi lista de compra">
-        {list.length > 0 && (
-          <Button variant="ghost" onClick={() => dispatch({ type: 'CLEAR_LIST' })}>
-            Vaciar
-          </Button>
-        )}
-      </SectionTitle>
+  const toggleDone = (id: string) =>
+    setDone((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
-      <Card className="mb-5 p-3">
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-50 flex-1">
-            <Select value={toAdd} onChange={(e) => setToAdd(e.target.value)}>
-              <option value="">Agregar producto al carrito…</option>
-              {addable.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.emoji} {p.name} · {p.brand} {p.size}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button
-            variant="ink"
-            disabled={!toAdd}
-            onClick={() => {
-              if (!toAdd) return
-              dispatch({ type: 'ADD_LIST_ITEM', productId: toAdd })
-              setToAdd('')
-            }}
-          >
-            + Agregar
-          </Button>
-        </div>
-      </Card>
+  return (
+    <div className="card animate-rise p-5 sm:p-6">
+      <h2 className="mb-5 text-center text-2xl text-green-deep">Mi lista</h2>
+
+      {/* add item */}
+      <div className="relative mb-5">
+        <span className="pointer-events-none absolute left-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full border border-green text-green">
+          +
+        </span>
+        <select
+          value=""
+          onChange={(e) => {
+            if (e.target.value) dispatch({ type: 'ADD_LIST_ITEM', productId: e.target.value })
+          }}
+          className="w-full cursor-pointer rounded-full border border-ink-faint bg-surface py-2.5 pl-11 pr-4 text-sm font-medium outline-none focus:border-green"
+        >
+          <option value="">Agregar nuevo artículo…</option>
+          {addable.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.emoji} {p.name} · {p.brand} {p.size}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {list.length === 0 ? (
-        <EmptyState title="Tu lista está vacía">
-          Agregá productos para que Ratoneando arme el carrito más barato.
-        </EmptyState>
+        <EmptyState title="Tu lista está vacía">Agregá productos para armar tu carrito.</EmptyState>
       ) : (
-        <>
-          <ul className="space-y-2">
-            {list.map((item) => {
-              const product = productById(item.productId)
-              if (!product) return null
-              const cheapest = comparePrices(item.productId, prices)[0]
-              return (
-                <li
-                  key={item.productId}
-                  className="card flex items-center gap-3 p-3"
-                >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[3px] border-2 border-ink bg-paper text-2xl">
-                    {product.emoji}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{product.name}</p>
-                    <p className="text-xs text-ink-soft">
-                      {product.brand} · {product.size}
-                    </p>
-                  </div>
-                  <div className="hidden text-right sm:block">
-                    <Stamp className="text-ink-soft">desde</Stamp>
-                    <p className="tabular text-sm">
-                      {cheapest ? pesos(cheapest.price) : '—'}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Qty
-                      value={item.qty}
-                      onChange={(qty) =>
-                        dispatch({ type: 'SET_LIST_QTY', productId: item.productId, qty })
-                      }
-                    />
-                  </div>
+        <ul className="divide-y divide-ink-faint">
+          {list.map((item) => {
+            const p = productById(item.productId)
+            if (!p) return null
+            const isDone = done.has(item.productId)
+            return (
+              <li key={item.productId} className="flex items-center gap-3 py-3">
+                <span className={`text-2xl ${isDone ? 'opacity-40' : ''}`}>{p.emoji}</span>
+                <span className={`flex-1 font-semibold ${isDone ? 'text-ink-soft line-through' : ''}`}>
+                  {p.name}
+                </span>
+
+                {/* stepper */}
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    aria-label="Quitar"
+                    aria-label="Menos"
                     onClick={() =>
-                      dispatch({ type: 'REMOVE_LIST_ITEM', productId: item.productId })
+                      item.qty > 1
+                        ? dispatch({ type: 'SET_LIST_QTY', productId: item.productId, qty: item.qty - 1 })
+                        : dispatch({ type: 'REMOVE_LIST_ITEM', productId: item.productId })
                     }
-                    className="grid h-8 w-8 place-items-center rounded-[3px] border-2 border-ink bg-surface text-lg leading-none hover:bg-oferta hover:text-paper"
+                    className="grid h-7 w-7 place-items-center rounded-full border border-green text-green transition hover:bg-green-soft"
                   >
-                    ×
+                    −
                   </button>
-                </li>
-              )
-            })}
-          </ul>
+                  <span className="tabular w-5 text-center text-sm font-semibold">{item.qty}</span>
+                  <button
+                    type="button"
+                    aria-label="Más"
+                    onClick={() => dispatch({ type: 'SET_LIST_QTY', productId: item.productId, qty: item.qty + 1 })}
+                    className="grid h-7 w-7 place-items-center rounded-full border border-green text-green transition hover:bg-green-soft"
+                  >
+                    +
+                  </button>
+                </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-sm text-ink-soft">
-              {list.length} producto(s) · {list.reduce((s, i) => s + i.qty, 0)} unidades
-            </p>
-            <Button onClick={onOptimize} className="text-base">
-              Optimizar carrito →
-            </Button>
-          </div>
-        </>
+                {/* done toggle */}
+                <button
+                  type="button"
+                  aria-label="Marcar"
+                  onClick={() => toggleDone(item.productId)}
+                  className={`ml-1 h-5 w-5 rounded-full border-2 transition ${
+                    isDone ? 'border-green bg-green' : 'border-ink-faint'
+                  }`}
+                />
+              </li>
+            )
+          })}
+        </ul>
       )}
-    </div>
-  )
-}
 
-function Qty({ value, onChange }: { value: number; onChange: (n: number) => void }) {
-  return (
-    <span className="inline-flex items-center rounded-[3px] border-2 border-ink bg-surface">
       <button
         type="button"
-        aria-label="Menos"
-        onClick={() => onChange(value - 1)}
-        className="h-8 w-8 text-lg leading-none hover:bg-paper-deep"
+        onClick={onGenerate}
+        disabled={list.length === 0}
+        className="btn btn-primary mt-6 w-full py-3.5 text-base disabled:opacity-40"
       >
-        −
+        Generar carrito
       </button>
-      <span className="tabular w-7 text-center text-sm">{value}</span>
-      <button
-        type="button"
-        aria-label="Más"
-        onClick={() => onChange(value + 1)}
-        className="h-8 w-8 text-lg leading-none hover:bg-paper-deep"
-      >
-        +
-      </button>
-    </span>
+    </div>
   )
 }

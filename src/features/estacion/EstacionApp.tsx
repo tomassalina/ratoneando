@@ -14,7 +14,7 @@ export function EstacionApp() {
   return (
     <div>
       <div className="mb-4 flex items-center gap-2">
-        <span className="grid h-6 w-6 place-items-center rounded-[3px] border-2 border-ink bg-cielo text-[10px] font-bold text-paper">
+        <span className="grid h-6 w-6 place-items-center rounded-xl border border-ink-faint bg-cielo text-[10px] font-bold text-paper">
           ⛽
         </span>
         <span className="font-display text-lg font-bold">{station.name}</span>

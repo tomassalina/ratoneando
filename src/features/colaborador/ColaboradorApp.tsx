@@ -11,7 +11,6 @@ import { Tabs } from '../../components/layout/AppShell'
 import {
   Banner,
   Button,
-  Card,
   EmptyState,
   Field,
   Input,
@@ -101,17 +100,41 @@ function CargarPrecio() {
   }
 
   return (
-    <div>
-      <SectionTitle kicker="Sumá a la comunidad" title="Cargar precio" />
+    <div className="card animate-rise p-5 sm:p-6">
+      <h2 className="mb-5 text-center text-2xl text-green-deep">Aportar precio</h2>
 
-      {done && (
+      {done ? (
         <Banner tone="cielo">
           ¡Aporte recibido! Queda <strong>pendiente de validación</strong>. Cuando
           un administrador lo apruebe, sumás puntos.
         </Banner>
-      )}
+      ) : null}
 
-      <Card className="mt-4 grid gap-4 p-4 md:grid-cols-2">
+      {/* camera viewfinder mock */}
+      <button
+        type="button"
+        onClick={() => setEvidence(uid('foto') + '.jpg')}
+        className="relative grid h-44 w-full place-items-center overflow-hidden rounded-[20px] bg-green-deep text-white"
+      >
+        <span className="pointer-events-none absolute left-3 top-3 h-5 w-5 rounded-tl-lg border-l-2 border-t-2 border-white/70" />
+        <span className="pointer-events-none absolute right-3 top-3 h-5 w-5 rounded-tr-lg border-r-2 border-t-2 border-white/70" />
+        <span className="pointer-events-none absolute bottom-3 left-3 h-5 w-5 rounded-bl-lg border-b-2 border-l-2 border-white/70" />
+        <span className="pointer-events-none absolute bottom-3 right-3 h-5 w-5 rounded-br-lg border-b-2 border-r-2 border-white/70" />
+        {evidence ? (
+          <span className="text-sm font-semibold">📸 Foto capturada ✓</span>
+        ) : (
+          <>
+            <span className="rounded-md bg-white px-3 py-1 text-sm font-bold text-ink">
+              {price ? `$${price}` : '$0.00'}
+            </span>
+            <span className="mt-3 grid h-12 w-12 place-items-center rounded-full bg-white text-green text-xl">
+              📷
+            </span>
+          </>
+        )}
+      </button>
+
+      <div className="mt-5 space-y-3">
         <Field label="Producto">
           <Select value={productId} onChange={(e) => { setProductId(e.target.value); setDone(false) }}>
             <option value="">Elegí un producto…</option>
@@ -143,25 +166,19 @@ function CargarPrecio() {
             onChange={(e) => setPrice(e.target.value)}
           />
         </Field>
+      </div>
 
-        <Field label="Evidencia">
-          <button
-            type="button"
-            onClick={() => setEvidence(`foto-${Date.now()}.jpg`)}
-            className="flex w-full items-center justify-center gap-2 rounded-[3px] border-2 border-dashed border-ink bg-paper px-3 py-2 text-sm font-semibold hover:bg-surface"
-          >
-            📷 {evidence ? 'Foto adjunta ✓' : 'Sacar / adjuntar foto'}
-          </button>
-        </Field>
-      </Card>
+      {error && <p className="mt-3 text-center text-sm font-semibold text-coral">{error}</p>}
 
-      {error && (
-        <p className="mt-3 text-sm font-semibold text-oferta">{error}</p>
-      )}
+      <div className="mt-5 flex justify-center">
+        <span className="pill bg-green-soft text-green-deep gap-1">
+          <span className="text-amber">★</span> +10 puntos al validarse
+        </span>
+      </div>
 
-      <Button onClick={submit} className="mt-4 text-base">
-        Enviar aporte →
-      </Button>
+      <button type="button" onClick={submit} className="btn btn-primary mt-4 w-full py-3.5 text-base">
+        Confirmar
+      </button>
     </div>
   )
 }

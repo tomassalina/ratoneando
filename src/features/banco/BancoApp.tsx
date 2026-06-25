@@ -33,7 +33,7 @@ export function BancoApp() {
   return (
     <div>
       <div className="mb-4 flex items-center gap-2">
-        <span className="h-4 w-4 rounded-full border-2 border-ink" style={{ background: bank?.color }} />
+        <span className="h-4 w-4 rounded-full border border-ink-faint" style={{ background: bank?.color }} />
         <span className="font-display text-lg font-bold">{bank?.name}</span>
       </div>
       <Tabs
@@ -150,7 +150,7 @@ function Promos({ mine }: { mine: Promotion[] }) {
                           : [...form.days, i as Weekday],
                       })
                     }
-                    className={`h-9 w-9 rounded-[3px] border-2 border-ink text-xs font-bold ${on ? 'bg-ink text-paper' : 'bg-surface'}`}
+                    className={`h-9 w-9 rounded-xl border border-ink-faint text-xs font-bold ${on ? 'bg-ink text-paper' : 'bg-surface'}`}
                   >
                     {d}
                   </button>

@@ -77,7 +77,7 @@ function ColaValidacion({ pending }: { pending: PriceEntry[] }) {
               <li key={e.id} className="card p-4">
                 <div className="flex flex-wrap items-center gap-4">
                   {/* mock evidence */}
-                  <div className="grid h-20 w-20 shrink-0 place-items-center rounded-[3px] border-2 border-ink bg-paper-deep text-center">
+                  <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl border border-ink-faint bg-paper-deep text-center">
                     <span className="text-3xl">{p?.emoji}</span>
                   </div>
                   <div className="min-w-0 flex-1">

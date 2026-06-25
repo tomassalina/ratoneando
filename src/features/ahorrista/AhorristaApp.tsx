@@ -1,21 +1,20 @@
 import { useState } from 'react'
 import { useApp, useDispatch } from '../../store/AppStore'
 import { Tabs } from '../../components/layout/AppShell'
-import { Inicio } from './Inicio'
 import { MiLista } from './MiLista'
-import { CompararPrecios } from './CompararPrecios'
-import { CarritoOptimizado } from './CarritoOptimizado'
+import { Buscar } from './Buscar'
+import { CarritoOptimo } from './CarritoOptimo'
 import { MiAhorro } from './MiAhorro'
 import { MiPerfil } from './MiPerfil'
 
-type View = 'inicio' | 'lista' | 'comparar' | 'carrito' | 'ahorro' | 'perfil'
+type View = 'lista' | 'buscar' | 'carrito' | 'ahorro' | 'perfil'
 
 export function AhorristaApp() {
   const { list } = useApp()
   const dispatch = useDispatch()
-  const [view, setView] = useState<View>('inicio')
+  const [view, setView] = useState<View>('lista')
 
-  const goOptimize = () => {
+  const generate = () => {
     setView('carrito')
     if (list.length > 0) dispatch({ type: 'SET_CART_STATE', state: 'calculando' })
   }
@@ -26,19 +25,16 @@ export function AhorristaApp() {
         active={view}
         onChange={(k) => setView(k as View)}
         items={[
-          { key: 'inicio', label: 'Inicio' },
           { key: 'lista', label: 'Mi lista', badge: list.length },
-          { key: 'comparar', label: 'Comparar' },
-          { key: 'carrito', label: 'Carrito' },
+          { key: 'buscar', label: 'Buscar' },
+          { key: 'carrito', label: 'Carrito óptimo' },
           { key: 'ahorro', label: 'Mi ahorro' },
           { key: 'perfil', label: 'Perfil' },
         ]}
       />
-
-      {view === 'inicio' && <Inicio onOptimize={goOptimize} />}
-      {view === 'lista' && <MiLista onOptimize={goOptimize} />}
-      {view === 'comparar' && <CompararPrecios />}
-      {view === 'carrito' && <CarritoOptimizado />}
+      {view === 'lista' && <MiLista onGenerate={generate} />}
+      {view === 'buscar' && <Buscar />}
+      {view === 'carrito' && <CarritoOptimo onBackToList={() => setView('lista')} />}
       {view === 'ahorro' && <MiAhorro />}
       {view === 'perfil' && <MiPerfil />}
     </div>
