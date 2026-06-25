@@ -1,111 +1,183 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import 'tailwindcss';
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/* ============================================================
+   RATONEANDO 2.0 — Design system
+   Direction: "Almacén porteño / Ticket"
+   Paper & ink, receipt monospace prices, góndola price tags,
+   chalk accents, offer red. Built to NOT look like a template.
+   ============================================================ */
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme {
+  /* — Paper & ink palette — */
+  --color-paper: #f3ead7; /* main warm paper background */
+  --color-paper-deep: #e9dcc1; /* sunk sections, sidebars */
+  --color-surface: #fbf6ea; /* cards, raised tickets */
+  --color-ink: #211a12; /* warm near-black: text + hairlines */
+  --color-ink-soft: #6b5d49; /* secondary text, muted */
+  --color-ink-faint: #b3a589; /* hairlines, dotted leaders, placeholders */
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* — Brand accents — */
+  --color-oferta: #d23b22; /* offer red / vermilion, the brand punch */
+  --color-oferta-deep: #a82a14;
+  --color-mostaza: #e3a72c; /* mustard: badges, highlights, chalk price */
+  --color-verde: #2f6b43; /* "ahorrás" green, positive savings */
+  --color-verde-soft: #5b8c5a;
+  --color-cielo: #2d6c8f; /* secondary info / links / banks */
+
+  /* — Typography — */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  /* — Radius (small, ticket-like) — */
+  --radius-tag: 3px;
+
+  /* — Hard, paper-style shadow (no blurry SaaS glow) — */
+  --shadow-tag: 3px 3px 0 0 var(--color-ink);
+  --shadow-tag-sm: 2px 2px 0 0 var(--color-ink);
+  --shadow-raise: 5px 5px 0 0 rgba(33, 26, 18, 0.9);
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    color-scheme: light;
   }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-paper);
+    /* faint paper grain + a hairline grid like a ledger sheet */
+    background-image:
+      radial-gradient(rgba(33, 26, 18, 0.04) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  ::selection {
+    background: var(--color-mostaza);
+    color: var(--color-ink);
+  }
+
+  /* Numbers and prices read as receipt figures */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+  }
+
+  /* Custom scrollbar to keep the paper feel */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-faint) transparent;
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+@layer components {
+  /* — The signature price tag / góndola label — */
+  .tag {
+    @apply inline-flex items-center border-2 border-ink bg-surface;
+    border-radius: var(--radius-tag);
+    box-shadow: var(--shadow-tag-sm);
+  }
 
-body {
-  margin: 0;
-}
+  /* — Ticket: a receipt card with a torn/perforated bottom edge — */
+  .ticket {
+    position: relative;
+    background: var(--color-surface);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-tag);
+  }
+  .ticket--torn {
+    border-bottom: none;
+    /* zig-zag bottom edge like a torn receipt */
+    -webkit-mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+      radial-gradient(circle 6px at 9px -2px, transparent 98%, #000) bottom left /
+        18px 9px repeat-x;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+      radial-gradient(circle 6px at 9px -2px, transparent 98%, #000) bottom left /
+        18px 9px repeat-x;
+  }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
+  /* — Hard-shadow raised card — */
+  .card {
+    @apply border-2 border-ink bg-surface;
+    border-radius: var(--radius-tag);
+  }
+  .card--raise {
+    box-shadow: var(--shadow-tag);
+  }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  /* — Primary button: stamped ink button — */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-ink
+      font-semibold uppercase tracking-wide select-none;
+    border-radius: var(--radius-tag);
+    box-shadow: var(--shadow-tag-sm);
+    transition:
+      transform 0.08s ease,
+      box-shadow 0.08s ease;
+  }
+  .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+  .btn-primary {
+    @apply bg-oferta text-paper;
+  }
+  .btn-ink {
+    @apply bg-ink text-paper;
+  }
+  .btn-ghost {
+    @apply bg-surface text-ink;
+  }
+
+  /* — Dotted leader line, like a receipt ".... $1.090" — */
+  .leader {
+    flex: 1;
+    border-bottom: 2px dotted var(--color-ink-faint);
+    margin: 0 0.5rem 0.35rem;
+  }
+
+  /* — Chalk label: handwritten-ish offer stamp — */
+  .stamp {
+    @apply font-mono text-xs font-bold uppercase;
+    letter-spacing: 0.06em;
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+/* — Subtle entrance for optimizer reveal — */
+@keyframes ratone-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.animate-rise {
+  animation: ratone-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
