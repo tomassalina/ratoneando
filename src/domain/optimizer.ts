@@ -37,6 +37,9 @@ export interface OptimizeContext {
 /** Threshold below which dividing is never worth the trip (Etapa 0). */
 const CONSOLIDATE_FLOOR_PCT = 5
 
+/** AP-01 — cap of supermarkets per cart, so a split stays realistic. */
+const MAX_STORES = 3
+
 interface BranchOffer {
   price: number
   capturedAt: number
@@ -169,23 +172,91 @@ export function optimize(
     }
   }
 
-  // — SPLIT: each product at its cheapest branch —
-  const splitAssign = new Map<string, string>()
-  for (const item of available) {
-    const perBranch = offers.get(item.productId)!
-    let bestBranch = ''
-    let bestPrice = Infinity
-    for (const [branchId, offer] of perBranch) {
-      const dist = candidateById.get(branchId)!.distanceKm
-      const bestDist = bestBranch ? candidateById.get(bestBranch)!.distanceKm : Infinity
-      if (offer.price < bestPrice || (offer.price === bestPrice && dist < bestDist)) {
-        bestPrice = offer.price
-        bestBranch = branchId
+  // — SPLIT: cheapest assignment, capped at MAX_STORES (AP-01) —
+  // Assign each product to its cheapest branch among a selected set, preferring
+  // the nearer branch on price ties.
+  function assignWithin(selected: Set<string>): { cost: number; assign: Map<string, string> } {
+    const assign = new Map<string, string>()
+    let cost = 0
+    for (const item of available) {
+      let bestBranch = ''
+      let bestLine = Infinity
+      for (const [branchId, offer] of offers.get(item.productId)!) {
+        if (!selected.has(branchId)) continue
+        const line = offer.price * item.qty
+        const dist = candidateById.get(branchId)!.distanceKm
+        const bestDist = bestBranch ? candidateById.get(bestBranch)!.distanceKm : Infinity
+        if (line < bestLine || (line === bestLine && dist < bestDist)) {
+          bestLine = line
+          bestBranch = branchId
+        }
+      }
+      if (bestBranch) {
+        assign.set(item.productId, bestBranch)
+        cost += bestLine
       }
     }
-    splitAssign.set(item.productId, bestBranch)
+    return { cost, assign }
   }
-  const split = buildPlan(splitAssign)
+
+  // Branches that can supply every available product (full coverage).
+  const fullCoverage = candidates.filter((b) =>
+    available.every((i) => offers.get(i.productId)!.has(b.id)),
+  )
+
+  let selected = new Set<string>()
+  if (fullCoverage.length > 0) {
+    // start from the single full-coverage store with the lowest product cost
+    let base = fullCoverage[0].id
+    let baseCost = Infinity
+    for (const b of fullCoverage) {
+      const { cost } = assignWithin(new Set([b.id]))
+      if (cost < baseCost) {
+        baseCost = cost
+        base = b.id
+      }
+    }
+    selected = new Set([base])
+    // greedily add stores while it lowers the product cost
+    while (selected.size < MAX_STORES) {
+      let bestAdd = ''
+      let bestCost = assignWithin(selected).cost
+      for (const b of candidates) {
+        if (selected.has(b.id)) continue
+        const trial = new Set(selected)
+        trial.add(b.id)
+        const { cost } = assignWithin(trial)
+        if (cost < bestCost) {
+          bestCost = cost
+          bestAdd = b.id
+        }
+      }
+      if (!bestAdd) break
+      selected.add(bestAdd)
+    }
+  } else {
+    // no full-coverage store: fall back to the globally cheapest branches by use
+    const usage = new Map<string, number>()
+    for (const item of available) {
+      let bId = ''
+      let bp = Infinity
+      for (const [branchId, offer] of offers.get(item.productId)!) {
+        if (offer.price < bp) {
+          bp = offer.price
+          bId = branchId
+        }
+      }
+      if (bId) usage.set(bId, (usage.get(bId) ?? 0) + 1)
+    }
+    selected = new Set(
+      [...usage.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, MAX_STORES)
+        .map(([id]) => id),
+    )
+  }
+
+  const split = buildPlan(assignWithin(selected).assign)
 
   // — CONSOLIDATED: the single branch with the lowest real total —
   let consolidated = split // fallback

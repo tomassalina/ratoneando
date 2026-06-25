@@ -36,7 +36,7 @@ export interface AppState {
 const defaultProfile: UserProfile = {
   name: 'Vos',
   zona: 'caba-centro',
-  transport: 'auto',
+  transport: 'a_pie',
   fuelType: 'nafta_super',
   consumption: 8.5,
   cardIds: ['galicia-visa', 'macro-debito'],
@@ -44,15 +44,17 @@ const defaultProfile: UserProfile = {
   savingsThresholdPct: 15,
 }
 
+// A category-diverse cart so no single store wins everything — this is what
+// makes splitting genuinely pay off and shows the recommendation logic.
 const defaultList: ListItem[] = [
-  { productId: 'leche', qty: 2 },
-  { productId: 'pan', qty: 1 },
-  { productId: 'yerba', qty: 1 },
-  { productId: 'aceite', qty: 1 },
-  { productId: 'fideos', qty: 2 },
-  { productId: 'arroz', qty: 1 },
-  { productId: 'atun', qty: 2 },
-  { productId: 'gaseosa', qty: 1 },
+  { productId: 'leche', qty: 2 }, // lácteos → Jumbo
+  { productId: 'queso', qty: 1 }, // lácteos → Jumbo
+  { productId: 'huevos', qty: 1 }, // frescos → Coto
+  { productId: 'gaseosa', qty: 2 }, // bebidas → Carrefour
+  { productId: 'detergente', qty: 1 }, // limpieza → ChangoMás/Mayorista
+  { productId: 'yerba', qty: 1 }, // almacén → Día/Mayorista
+  { productId: 'pan', qty: 1 }, // panadería → Día
+  { productId: 'atun', qty: 2 }, // sin precio vigente → queda fuera (demo)
 ]
 
 function initialState(): AppState {

@@ -196,7 +196,7 @@ function Result() {
           <div className="text-right">
             <Stamp className="text-ink-soft">Costo total real</Stamp>
             <p className="tabular text-4xl font-black">{pesos(chosen.totalReal)}</p>
-            {result.savings > 0 && (
+            {dividido && result.savings > 0 && (
               <p className="tabular text-sm font-bold text-verde">
                 ahorrás {pesos(result.savings)}
               </p>
